@@ -1,0 +1,24 @@
+# --- Web framework ---
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-multipart==0.0.20
+pydantic==2.10.4
+pydantic-settings==2.7.1
+python-dotenv==1.0.1
+
+# --- LangChain / RAG ---
+langchain==0.3.14
+langchain-community==0.3.14
+langchain-openai==0.2.14
+# 0.2.3 relaxes the numpy<2 cap so it also works on Python 3.13 (numpy>=2.1),
+# while still requiring langchain-core<0.4 (keeps the 0.3.x stack intact).
+langchain-chroma==0.2.3
+langchain-text-splitters==0.3.5
+
+# --- Vector store & embeddings ---
+chromadb==0.5.23
+openai==1.59.6
+tiktoken==0.8.0
+
+# --- PDF parsing ---
+pypdf==5.1.0

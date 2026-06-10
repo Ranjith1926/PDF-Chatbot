@@ -1,0 +1,54 @@
+# ------------------------------------------------------------------ #
+# PDF Chatbot — full stack (backend + frontend)
+#
+#   1. Create a root `.env` with: OPENAI_API_KEY=sk-...
+#   2. docker compose up --build
+#   3. Open http://localhost:8501
+# ------------------------------------------------------------------ #
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: pdf-chatbot-backend:latest
+    container_name: pdf-chatbot-backend
+    env_file:
+      - .env
+    environment:
+      # Persist inside the container at well-known paths (mounted below).
+      CHROMA_DIR: /app/chroma_db
+      DATA_DIR: /app/data
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    volumes:
+      # Named volumes keep embeddings + uploads across container restarts.
+      - chroma_data:/app/chroma_db
+      - pdf_data:/app/data
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 25s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: pdf-chatbot-frontend:latest
+    container_name: pdf-chatbot-frontend
+    environment:
+      # Inside the compose network the backend is reachable by service name.
+      BACKEND_URL: http://backend:8000
+    ports:
+      - "8501:8501"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  chroma_data:
+  pdf_data:

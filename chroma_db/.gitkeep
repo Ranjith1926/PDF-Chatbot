@@ -1,0 +1,1 @@
+# ChromaDB persistent storage lives here at runtime. Tracked so the dir exists; contents are git-ignored.
